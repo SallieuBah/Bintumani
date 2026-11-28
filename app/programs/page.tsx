@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "The programme" };
 
 const CALENDAR: [string, string, string][] = [
   [fmtDate(BRAND.applicationsClose), "Applications close", "Online, with help desks at partner hubs."],
-  ["Late January", "Selection day", "Shortlisted teams pitch for a place in the cohort."],
+  ["Late July", "Selection day", "Shortlisted teams pitch for a place in the cohort."],
   [fmtDate(BRAND.cohortStart), "Cohort starts", "Weekly sessions in Freetown, with remote options for Bo, Kenema and Makeni."],
-  ["April", "Investor readiness week", "Data rooms, mock pitches and one-to-one coaching."],
+  ["November", "Investor readiness week", "Data rooms, mock pitches and one-to-one coaching."],
   [fmtDate(BRAND.demoDay), "Demo Day", "Live in Freetown and streamed for investors abroad."],
 ];
 
