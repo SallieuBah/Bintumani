@@ -1,41 +1,63 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BRAND, fmtDate } from "@/lib/brand";
+import { PageHead } from "../components/PageHead";
+import { Icon } from "../components/Icon";
 
-export const metadata: Metadata = { title: "Programs" };
+export const metadata: Metadata = { title: "The programme" };
 
-const CALENDAR = [
-  ["15 Jan", "Applications close.", "Online, with help desks at partner hubs."],
-  ["29 Jan", "Selection day.", "30 teams pitch for 12 places."],
-  ["9 Feb", "Cohort starts.", "Weekly sessions in Freetown, remote for Bo, Kenema and Makeni."],
-  ["20 Apr", "Investor readiness week.", "Data rooms and mock pitches."],
-  ["4 May", "Demo Day.", "Live in Freetown and streamed for diaspora investors."],
+const CALENDAR: [string, string, string][] = [
+  [fmtDate(BRAND.applicationsClose), "Applications close", "Online, with help desks at partner hubs."],
+  ["Late January", "Selection day", "Shortlisted teams pitch for a place in the cohort."],
+  [fmtDate(BRAND.cohortStart), "Cohort starts", "Weekly sessions in Freetown, with remote options for Bo, Kenema and Makeni."],
+  ["April", "Investor readiness week", "Data rooms, mock pitches and one-to-one coaching."],
+  [fmtDate(BRAND.demoDay), "Demo Day", "Live in Freetown and streamed for investors abroad."],
+];
+
+const WEEKS = [
+  ["apply", "Weeks 1 to 3", "Prove the problem", "Talk to customers, find out what they will pay for, sharpen the idea."],
+  ["build", "Weeks 4 to 7", "Build something simple", "A first product that works on any phone, with mobile money and SMS first."],
+  ["chart", "Weeks 8 to 9", "Run it like a business", "Pricing, bookkeeping, registering your company and planning cash."],
+  ["pitch", "Weeks 10 to 12", "Get ready to raise", "Your pitch, your data room and meetings with investors."],
 ];
 
 export default function Programs() {
   return (
-    <section className="band">
-      <div className="wrap split">
-        <div>
-          <h1>Cohort 1 calendar</h1>
-          <div className="sched">
-            {CALENDAR.map(([d, t, x]) => (
-              <div key={d}><time>{d}</time><span><b>{t}</b> {x}</span></div>
-            ))}
+    <>
+      <PageHead title="Twelve weeks to the summit" sub="A practical programme for young founders. Every team gets a sector mentor, a small grant to test their idea and a place at Demo Day." />
+      <section className="wrap" style={{ paddingBottom: "clamp(40px,5vw,64px)" }}>
+        <div className="sectors">
+          {WEEKS.map(([i, w, t, d]) => (
+            <div className="sector reveal" key={w} style={{ "--c": "var(--g)" } as React.CSSProperties}>
+              <span className="sector-i"><Icon name={i} size={28} /></span>
+              <span className="note">{w}</span>
+              <b>{t}</b>
+              <span>{d}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="band why">
+        <div className="wrap split">
+          <div>
+            <h2>Cohort 1 calendar</h2>
+            <ol className="climb" style={{ marginTop: 20 }}>
+              {CALENDAR.map(([d, t, x], i) => (
+                <li key={t} className={i === CALENDAR.length - 1 ? "top reveal" : "reveal"}>
+                  <span>{i + 1}</span>
+                  <div><time>{d}</time><b>{t}</b><p>{x}</p></div>
+                </li>
+              ))}
+            </ol>
+            <p className="note">Dates may be adjusted; selected teams are told in advance.</p>
           </div>
-          <p className="note" style={{ marginTop: 10 }}>Planning dates, to be confirmed.</p>
-          <Link className="btn blue" href="/apply">Apply now</Link>
+          <aside className="card sticky">
+            <h3>Ready to start climbing?</h3>
+            <p>Applying takes about ten minutes. You can apply alone or as a team of up to four.</p>
+            <Link className="btn big" href="/apply">Apply for Cohort 1 <Icon name="arrow" size={20} /></Link>
+          </aside>
         </div>
-        <div className="card">
-          <h3>Inside the 12 weeks</h3>
-          <ul className="ck">
-            <li>Weeks 1 to 3: customer discovery and proof of the problem</li>
-            <li>Weeks 4 to 7: build a simple product, mobile money and USSD first</li>
-            <li>Weeks 8 to 9: pricing, bookkeeping and business registration</li>
-            <li>Weeks 10 to 12: pitch, data room and investor meetings</li>
-            <li>Every team: a sector mentor and a small grant for testing</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

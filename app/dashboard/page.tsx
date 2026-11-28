@@ -5,6 +5,7 @@ import { repo } from "@/lib/db";
 import { usd } from "@/lib/brand";
 import { PIPELINE_LABEL } from "@/lib/types";
 import { Msg, one, StartupCard, type SP } from "../ui";
+import { PageHead } from "../components/PageHead";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -22,16 +23,16 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const interested = all.filter((s) => interestIds.includes(s.id));
 
   return (
-    <section className="band">
+    <>
+    <PageHead title={`Hello${me.fullName ? `, ${me.fullName.split(" ")[0]}` : ""}`} sub={`${me.email} · ${me.role === "admin" ? "programme admin" : me.role}`} />
+    <section style={{ paddingBottom: "clamp(48px,7vw,96px)" }}>
       <div className="wrap">
-        <h1>Hello{me.fullName ? `, ${me.fullName}` : ""}</h1>
-        <p className="note">{me.email} · {me.role}</p>
         <Msg ok={DONE[one(sp.done)]} />
 
         {me.investor && (
           <>
             <h2>Startups you are interested in</h2>
-            <p>KYC status: <b>{me.investor.kyc}</b> · {me.investor.orgName} · {me.investor.ticket}</p>
+            <p>Identity check: <b>{me.investor.kyc}</b> · {me.investor.orgName} · {me.investor.ticket}</p>
             <div className="grid">
               {interested.length ? interested.map((s) => <StartupCard key={s.id} s={s} />) : (
                 <p>None yet. <Link href="/startups">Browse startups</Link></p>
@@ -66,5 +67,6 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
         )}
       </div>
     </section>
+    </>
   );
 }

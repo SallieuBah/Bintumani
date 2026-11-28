@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { repo } from "@/lib/db";
+import { BRAND, fmtDate } from "@/lib/brand";
 import { INVESTOR_TYPES, TICKETS } from "@/lib/types";
 import { investorAction } from "../actions";
 import { Msg, one, type SP } from "../ui";
+import { PageHead } from "../components/PageHead";
+import { Icon } from "../components/Icon";
 
-export const metadata: Metadata = { title: "Investors" };
+export const metadata: Metadata = { title: "For investors" };
+
+const BENEFITS = [
+  ["mentor", "Vetted, trained founders", "Every startup has been through selection and twelve weeks of training before you meet them."],
+  ["doc", "A data room per startup", "Accounts, founder identity checks and ownership table, in one place."],
+  ["pitch", "Demo Day, in person or online", `In ${BRAND.city} and streamed live, so you can invest from anywhere.`],
+  ["bank", "Safe money movement", "Standard terms reviewed by Sierra Leonean lawyers; funds go through licensed escrow."],
+  ["globe", "Diaspora syndicates", "Back startups together with other investors, with small minimum amounts."],
+  ["chart", "Monthly updates", "Founders share simple monthly accounts, so you can follow their progress."],
+];
 
 export default async function Investors({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -13,41 +25,45 @@ export default async function Investors({ searchParams }: { searchParams: SP }) 
   const inv = me?.investor;
 
   return (
-    <section className="band">
-      <div className="wrap split">
+    <>
+      <PageHead
+        title="Invest in the next generation of Salone companies"
+        sub={`We find, train and check founders, so you see a pipeline of startups with clean records and real traction. First Demo Day: ${fmtDate(BRAND.demoDay)}.`}
+      />
+      <section className="wrap split" style={{ paddingBottom: "clamp(48px,7vw,96px)" }}>
         <div>
-          <h1>Invest in the next generation of Salone companies</h1>
-          <p>We source, train and vet founders, so you see a pipeline of startups with clean records, mentors and traction data.</p>
-          <ul className="ck">
-            <li>Quarterly Demo Days, in person in Freetown and streamed</li>
-            <li>A data room per startup: accounts, founder KYC, cap table</li>
-            <li>Standard investment documents reviewed by Sierra Leonean counsel</li>
-            <li>Funds move through licensed banks and escrow, never through us</li>
-            <li>Diaspora syndicates with small minimum tickets</li>
-          </ul>
+          <h2>What you get</h2>
+          <div className="benefits">
+            {BENEFITS.map(([i, t, d]) => (
+              <div className="benefit reveal" key={t}>
+                <Icon name={i} size={34} />
+                <div><b>{t}</b><span>{d}</span></div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="card">
+        <aside className="card sticky">
           <h3>{inv ? "Your investor profile" : "Join the investor network"}</h3>
           <Msg error={one(sp.error)} />
           {!me ? (
             <>
-              <p>Sign in with your email, then tell us about your investing.</p>
-              <Link className="btn blue" href="/login?next=/investors">Sign in to join</Link>
+              <p>Membership is free while we build the first cohort. Start with your email; we&apos;ll send a sign-in link.</p>
+              <Link className="btn blue big" href="/login?next=/investors">Continue with email <Icon name="arrow" size={18} /></Link>
             </>
           ) : (
             <form className="stack" action={investorAction}>
-              <div><label htmlFor="fullName">Your full name</label><input id="fullName" name="fullName" maxLength={80} defaultValue={me.fullName} /></div>
-              <div><label htmlFor="orgName">Name or organisation *</label><input id="orgName" name="orgName" required minLength={2} maxLength={80} defaultValue={inv?.orgName} /></div>
+              <div><label htmlFor="fullName">Your full name</label><input id="fullName" name="fullName" maxLength={80} defaultValue={me.fullName} autoComplete="name" /></div>
+              <div><label htmlFor="orgName">Name or organisation</label><input id="orgName" name="orgName" required minLength={2} maxLength={80} defaultValue={inv?.orgName} /></div>
               <div className="row2">
-                <div><label htmlFor="investorType">Investor type</label><select id="investorType" name="investorType" defaultValue={inv?.investorType}>{INVESTOR_TYPES.map((x) => <option key={x}>{x}</option>)}</select></div>
-                <div><label htmlFor="ticket">Typical ticket</label><select id="ticket" name="ticket" defaultValue={inv?.ticket}>{TICKETS.map((x) => <option key={x}>{x}</option>)}</select></div>
+                <div><label htmlFor="investorType">I invest as</label><select id="investorType" name="investorType" defaultValue={inv?.investorType}>{INVESTOR_TYPES.map((x) => <option key={x}>{x}</option>)}</select></div>
+                <div><label htmlFor="ticket">Typical amount</label><select id="ticket" name="ticket" defaultValue={inv?.ticket}>{TICKETS.map((x) => <option key={x}>{x}</option>)}</select></div>
               </div>
-              <button className="btn blue">{inv ? "Save changes" : "Join the investor network"}</button>
-              {inv && <p className="note">KYC status: {inv.kyc}</p>}
+              <button className="btn blue big">{inv ? "Save changes" : "Join the investor network"}</button>
+              {inv && <p className="note">Identity check: {inv.kyc}</p>}
             </form>
           )}
-        </div>
-      </div>
-    </section>
+        </aside>
+      </section>
+    </>
   );
 }

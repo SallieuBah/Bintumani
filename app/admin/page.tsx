@@ -6,6 +6,7 @@ import { usd } from "@/lib/brand";
 import { PIPELINE_LABEL, type Pipeline } from "@/lib/types";
 import { adminKycAction, adminStartupAction } from "../actions";
 import { Msg, one, type SP } from "../ui";
+import { PageHead } from "../components/PageHead";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -22,9 +23,10 @@ export default async function Admin({ searchParams }: { searchParams: SP }) {
   const pending = investors.filter((i) => i.kyc === "pending").length;
 
   return (
-    <section className="band">
+    <>
+    <PageHead title="Programme admin" sub="Review applications, move startups up the mountain and verify investors." />
+    <section style={{ paddingBottom: "clamp(48px,7vw,96px)" }}>
       <div className="wrap">
-        <h1>Programme admin</h1>
         <Msg error={one(sp.error)} />
         <div className="stats" style={{ marginTop: 0, marginBottom: 24 }}>
           {[
@@ -104,5 +106,6 @@ export default async function Admin({ searchParams }: { searchParams: SP }) {
         ) : <p>No investors yet.</p>}
       </div>
     </section>
+    </>
   );
 }

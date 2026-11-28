@@ -35,6 +35,8 @@ function seed(): Store {
     sample({ id: "ridebox", name: "RideBox", founderName: "Kadiatu M.", city: "Freetown", sector: "Logistics", stage: "Seed", askUsd: 90000, pipeline: "funded", pitch: "Small online sellers have no reliable delivery. RideBox routes parcels through vetted okada riders with cash or mobile money on delivery.", traction: "9,000 deliveries in 6 months" }),
     sample({ id: "salonesound", name: "SaloneSound", founderName: "Osman F.", city: "Freetown", sector: "Creative", stage: "Idea", askUsd: 10000, pipeline: "applied", pitch: "Local artists earn little from streaming. SaloneSound sells songs and show tickets for airtime and mobile money.", traction: "35 artists signed up" }),
   ];
+  // DEMO_EMPTY=1 starts with no startups, to preview what a brand-new site looks like.
+  if (process.env.DEMO_EMPTY === "1") return { people, startups: [], interests: new Set<string>() };
   return { people, startups, interests: new Set(["demo-investor|clinicq"]) };
 }
 
