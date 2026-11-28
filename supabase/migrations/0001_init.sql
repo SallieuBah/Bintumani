@@ -1,4 +1,4 @@
--- LaunchSalone: initial schema
+-- Bintumani: initial schema
 -- Roles: founder (default), investor (self-registered, KYC verified by admin), admin.
 -- Every table has row level security. Founder contact details live in profiles,
 -- which only the owner and admins can read.
