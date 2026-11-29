@@ -74,7 +74,7 @@ export default async function Apply({ searchParams }: { searchParams: SP }) {
             <ol className="climb">
               <li><span>1</span><div><b>We read every application</b><p>Within two weeks, and we reply on WhatsApp.</p></div></li>
               <li><span>2</span><div><b>Selection day</b><p>Shortlisted teams pitch for five minutes. Nerves are normal.</p></div></li>
-              <li className="top"><span>3</span><div><b>Cohort starts {fmtDate(BRAND.cohortStart)}</b><p>Twelve weeks with mentors, ending at Demo Day.</p></div></li>
+              <li className="top"><span>3</span><div><b>Cohort starts {fmtDate(BRAND.cohortStart)}</b><p>Twelve weeks of training with mentors, then investor readiness and Demo Day on {fmtDate(BRAND.demoDay)}.</p></div></li>
             </ol>
           </div>
           <div className="card">

@@ -124,7 +124,7 @@ export default async function Home() {
           <div className="figs">
             <div className="fig-card reveal"><b><CountUp to={8.8} decimals={1} suffix="m" /></b><span>people in Sierra Leone, about</span></div>
             <div className="fig-card reveal"><b><CountUp to={19} /></b><span>years old: the median age</span></div>
-            <div className="fig-card reveal"><b><CountUp to={12} /></b><span>weeks from idea to Demo Day</span></div>
+            <div className="fig-card reveal"><b><CountUp to={12} /></b><span>weeks of hands-on training</span></div>
             <div className="fig-card reveal"><b><CountUp to={4} /></b><span>camps to the summit</span></div>
           </div>
           <p className="note src">Population and median age: rounded World Bank and United Nations estimates.</p>
