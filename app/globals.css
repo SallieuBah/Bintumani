@@ -309,3 +309,7 @@ td select{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
 .agree{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px;line-height:1.5}
 .agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:var(--g)}
 .risk{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin:4px 0 0}
+.btn.wa{background:#16794a;color:#fff;white-space:normal;text-align:left;line-height:1.25}
+.updates{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.updates li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.updates time{color:var(--mut);font-size:14px;margin-left:auto;white-space:nowrap}

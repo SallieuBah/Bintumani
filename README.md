@@ -53,6 +53,15 @@ Each new founder application and each new investor sends the programme team a pl
 2. In Vercel, Settings → Environment Variables, add `RESEND_API_KEY` and `ADMIN_NOTIFY_EMAIL` (who receives the alerts), then redeploy.
 3. Until you verify your own domain in Resend, alerts can only go to the email address of your Resend account. After verifying a domain, set `NOTIFY_FROM`, for example `Bintumani <alerts@yourdomain.com>`.
 
+## Updates to founders (SMS and WhatsApp)
+
+Founders get a short update when their application is received, when you move them to a new stage (selected, Demo Day, funded, not selected) and when you publish their startup. Every update is recorded and shown in Admin ("Founder updates") and in the founder's account.
+
+- **WhatsApp (works now, free):** in Admin, each startup has a WhatsApp button. It opens WhatsApp on your phone or computer with the right message already typed; you press send.
+- **Automatic SMS (optional):** create a Twilio account, buy SMS credit, and add `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and either `TWILIO_MESSAGING_SERVICE_SID` or `TWILIO_FROM` in Vercel. Check Twilio's Sierra Leone sender rules and test with your own number first. The "Text founder" box in Admin lets you change a stage without texting, for example when correcting a mistake.
+
+Phone numbers are stored in one standard form (+232...), so 076 123456 and +232 76 123456 are the same number.
+
 ## Privacy Policy and Terms of Use
 
 `/privacy` and `/terms` describe what the platform actually collects and does. Have a lawyer in Sierra Leone review them before launch. Set `NEXT_PUBLIC_CONTACT_EMAIL` so the pages show how to reach you, and change `legalUpdated` in `lib/brand.ts` whenever you edit them.

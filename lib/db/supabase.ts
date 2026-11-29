@@ -1,4 +1,4 @@
-import type { AdminInvestor, AdminStartup, Repo, Startup, Viewer } from "../types";
+import type { AdminInvestor, AdminStartup, MessageLog, Repo, Startup, Viewer } from "../types";
 import { supabaseServer } from "../supabase/server";
 
 type Row = {
@@ -131,6 +131,19 @@ export function supabaseRepo(): Repo {
     async adminSetKyc(id, kyc) {
       const sb = await supabaseServer();
       check(await sb.from("investor_profiles").update({ kyc }).eq("id", id));
+    },
+    async logMessage(m) {
+      const sb = await supabaseServer();
+      check(await sb.from("messages").insert({
+        startup_id: m.startupId, kind: m.kind, channel: m.channel, status: m.status, detail: m.detail.slice(0, 300),
+      }));
+    },
+    async messages(): Promise<MessageLog[]> {
+      const sb = await supabaseServer();
+      const rows = check(
+        await sb.from("messages").select("id,startup_id,kind,channel,status,detail,created_at").order("created_at", { ascending: false }).limit(500)
+      ) as { id: string; startup_id: string; kind: MessageLog["kind"]; channel: MessageLog["channel"]; status: MessageLog["status"]; detail: string; created_at: string }[];
+      return rows.map((r) => ({ id: r.id, startupId: r.startup_id, kind: r.kind, channel: r.channel, status: r.status, detail: r.detail, createdAt: r.created_at }));
     },
   };
 }

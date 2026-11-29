@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import type { AdminInvestor, AdminStartup, Repo, Startup, Viewer, InvestorProfile, Kyc } from "../types";
+import type { AdminInvestor, AdminStartup, Repo, Startup, Viewer, InvestorProfile, Kyc, MessageLog } from "../types";
 
 // Demo mode: used when no Supabase keys are set. Data lives in server memory and
 // resets on restart. A cookie picks which sample person you are.
@@ -9,7 +9,7 @@ export const DEMO_USERS = ["founder", "investor", "admin"] as const;
 
 type Person = { id: string; email: string; fullName: string; phone: string; role: Viewer["role"]; investor: InvestorProfile | null };
 
-type Store = { people: Map<string, Person>; startups: Startup[]; interests: Set<string> };
+type Store = { people: Map<string, Person>; startups: Startup[]; interests: Set<string>; messages: MessageLog[] };
 
 const sample = (o: Partial<Startup> & Pick<Startup, "id" | "name" | "founderName" | "city" | "sector" | "stage" | "pitch" | "traction" | "askUsd" | "pipeline">): Startup => ({
   ownerId: "sample-owner",
@@ -20,10 +20,10 @@ const sample = (o: Partial<Startup> & Pick<Startup, "id" | "name" | "founderName
 
 function seed(): Store {
   const people = new Map<string, Person>([
-    ["demo-founder", { id: "demo-founder", email: "founder@example.com", fullName: "Demo Founder", phone: "+232 76 555 0101", role: "founder", investor: null }],
+    ["demo-founder", { id: "demo-founder", email: "founder@example.com", fullName: "Demo Founder", phone: "+232 76 555010", role: "founder", investor: null }],
     ["demo-investor", { id: "demo-investor", email: "investor@example.com", fullName: "Demo Investor", phone: "", role: "investor", investor: { orgName: "Diaspora Angels Network", investorType: "Diaspora angel", ticket: "US$10k to 50k", kyc: "verified" } }],
     ["demo-admin", { id: "demo-admin", email: "admin@example.com", fullName: "Programme Manager", phone: "", role: "admin", investor: null }],
-    ["sample-owner", { id: "sample-owner", email: "", fullName: "Sample founders", phone: "+232 76 555 0199", role: "founder", investor: null }],
+    ["sample-owner", { id: "sample-owner", email: "", fullName: "Sample founders", phone: "+232 76 555099", role: "founder", investor: null }],
   ]);
   const startups: Startup[] = [
     sample({ id: "agrolink", name: "AgroLink", founderName: "Fatmata K.", city: "Bo", sector: "Agritech", stage: "Pre-seed", askUsd: 40000, pipeline: "cohort", pitch: "Rice and cassava farmers lose up to a third of their harvest value to middlemen. AgroLink lets them list produce by SMS and sell straight to Freetown buyers.", traction: "420 farmers listed, 60 buyers" }),
@@ -36,8 +36,8 @@ function seed(): Store {
     sample({ id: "salonesound", name: "SaloneSound", founderName: "Osman F.", city: "Freetown", sector: "Creative", stage: "Idea", askUsd: 10000, pipeline: "applied", pitch: "Local artists earn little from streaming. SaloneSound sells songs and show tickets for airtime and mobile money.", traction: "35 artists signed up" }),
   ];
   // DEMO_EMPTY=1 starts with no startups, to preview what a brand-new site looks like.
-  if (process.env.DEMO_EMPTY === "1") return { people, startups: [], interests: new Set<string>() };
-  return { people, startups, interests: new Set(["demo-investor|clinicq"]) };
+  if (process.env.DEMO_EMPTY === "1") return { people, startups: [], interests: new Set<string>(), messages: [] };
+  return { people, startups, interests: new Set(["demo-investor|clinicq"]), messages: [] };
 }
 
 const g = globalThis as unknown as { __demoStore?: Store };
@@ -134,6 +134,20 @@ export function demoRepo(): Repo {
       await need("admin");
       const p = store().people.get(id);
       if (p?.investor) p.investor.kyc = kyc;
+    },
+    async logMessage(m) {
+      const p = await need();
+      const s = store().startups.find((x) => x.id === m.startupId);
+      if (!s) throw new Error("Startup not found.");
+      const allowed = p.role === "admin" || (m.kind === "received" && s.ownerId === p.id);
+      if (!allowed) throw new Error("You do not have access to this.");
+      store().messages.unshift({ ...m, id: `msg-${Date.now().toString(36)}-${store().messages.length}`, createdAt: new Date().toISOString() });
+    },
+    async messages() {
+      const p = await me();
+      if (!p) return [];
+      const mine = new Set(store().startups.filter((s) => s.ownerId === p.id).map((s) => s.id));
+      return store().messages.filter((m) => p.role === "admin" || mine.has(m.startupId));
     },
   };
 }

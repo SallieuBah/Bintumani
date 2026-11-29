@@ -8,11 +8,26 @@ import { notifyNewApplication, notifyNewInvestor } from "@/lib/notify";
 import { repo } from "@/lib/db";
 import { DEMO_COOKIE, DEMO_USERS } from "@/lib/db/demo";
 import { supabaseServer } from "@/lib/supabase/server";
-import { CITIES, INVESTOR_TYPES, SECTORS, STAGES, TICKETS, type Kyc, type Pipeline, type Stage } from "@/lib/types";
+import { CITIES, INVESTOR_TYPES, SECTORS, STAGES, TICKETS, type Kyc, type MessageKind, type Pipeline, type Repo, type Stage, type Startup } from "@/lib/types";
+import { normalizePhone } from "@/lib/phone";
+import { kindForPipeline, messageFor, MESSAGE_LABEL } from "@/lib/messages";
+import { sendSms, type SendResult } from "@/lib/sms";
 
 const str = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
 const back = (path: string, msg: string): never => redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`);
 const oneOf = <T extends string>(v: string, list: readonly T[], fallback: T) => (list.includes(v as T) ? (v as T) : fallback);
+
+// Texts a founder and records the attempt in the message log. Never throws.
+async function textFounder(r: Repo, s: Startup, kind: MessageKind, phone: string): Promise<SendResult> {
+  const to = normalizePhone(phone);
+  const res: SendResult = to ? await sendSms(to, messageFor(kind, s)) : { status: "skipped", detail: "No valid phone number" };
+  try {
+    await r.logMessage({ startupId: s.id, kind, channel: "sms", status: res.status, detail: res.detail });
+  } catch (e) {
+    console.error("message log:", (e as Error).message);
+  }
+  return res;
+}
 
 export async function applyAction(f: FormData) {
   const r = repo();
@@ -33,14 +48,21 @@ export async function applyAction(f: FormData) {
   if (input.name.length < 2) back("/apply", "Please give your startup a name.");
   if (input.founderName.length < 2) back("/apply", "Please enter your full name.");
   if (input.pitch.length < 20) back("/apply", "Please describe the problem and your solution in at least 20 characters.");
-  if (!/^\+?[0-9 ]{7,20}$/.test(input.phone)) back("/apply", "Please enter a WhatsApp number, for example +232 76 123456.");
+  const phone = normalizePhone(input.phone);
+  if (!phone) back("/apply", "Please enter a WhatsApp number we can reach, for example +232 76 123456 or 076 123456.");
+  input.phone = phone!;
   if (input.askUsd < 500) back("/apply", "Please enter the amount you need, at least US$500.");
+  let created: Startup | null = null;
   try {
-    await r.apply(input);
+    created = await r.apply(input);
   } catch (e) {
     back("/apply", (e as Error).message);
   }
   after(() => notifyNewApplication({ ...input, email: me.email }).catch((e) => console.error("notify:", e)));
+  if (created) {
+    const s = created;
+    after(() => textFounder(r, s, "received", input.phone));
+  }
   revalidatePath("/", "layout");
   redirect("/dashboard?done=applied");
 }
@@ -84,20 +106,48 @@ export async function interestAction(f: FormData) {
   redirect(`/startups/${encodeURIComponent(id)}`);
 }
 
+const SMS_RESULT: Record<SendResult["status"], string> = {
+  sent: "Founder texted by SMS.",
+  failed: "The SMS could not be sent",
+  skipped: "No SMS sent",
+};
+
 export async function adminStartupAction(f: FormData) {
+  const r = repo();
+  const id = str(f, "id", 64);
   const patch: { pipeline?: Pipeline; isPublic?: boolean } = {};
   const p = str(f, "pipeline", 20);
   if (p) patch.pipeline = oneOf<Pipeline>(p, ["applied", "cohort", "demo_day", "funded", "rejected"], "applied");
   const pub = str(f, "isPublic", 5);
   if (pub) patch.isPublic = pub === "1";
   if (patch.pipeline === "rejected") patch.isPublic = false;
+  const tell = f.get("notify") === "1";
+  let before: Startup | null = null;
+  let phone = "";
   try {
-    await repo().adminUpdateStartup(str(f, "id", 64), patch);
+    const all = await r.adminStartups();
+    const row = all.find((s) => s.id === id);
+    if (!row) throw new Error("Startup not found.");
+    before = row;
+    phone = row.founderPhone;
+    await r.adminUpdateStartup(id, patch);
   } catch (e) {
     back("/admin", (e as Error).message);
   }
+  let note = "Saved.";
+  const s = before!;
+  const kind: MessageKind | null =
+    patch.pipeline && patch.pipeline !== s.pipeline ? kindForPipeline(patch.pipeline)
+    : patch.isPublic === true && !s.isPublic ? "listed"
+    : null;
+  if (kind && tell) {
+    const res = await textFounder(r, s, kind, phone);
+    note = `Saved: ${MESSAGE_LABEL[kind]}. ${res.status === "sent" ? SMS_RESULT.sent : `${SMS_RESULT[res.status]} (${res.detail}). Use the WhatsApp button to tell the founder.`}`;
+  } else if (kind) {
+    note = `Saved: ${MESSAGE_LABEL[kind]}. Founder not texted.`;
+  }
   revalidatePath("/", "layout");
-  redirect("/admin");
+  redirect(`/admin?ok=${encodeURIComponent(note)}#s-${encodeURIComponent(id)}`);
 }
 
 export async function adminKycAction(f: FormData) {

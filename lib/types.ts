@@ -2,6 +2,16 @@ export type Role = "founder" | "investor" | "admin";
 export type Pipeline = "applied" | "cohort" | "demo_day" | "funded" | "rejected";
 export type Stage = "Idea" | "Pre-seed" | "Seed";
 export type Kyc = "pending" | "verified" | "rejected";
+export type MessageKind = "received" | "cohort" | "demo_day" | "funded" | "rejected" | "listed";
+export type MessageLog = {
+  id: string;
+  startupId: string;
+  kind: MessageKind;
+  channel: "sms" | "whatsapp";
+  status: "sent" | "failed" | "skipped" | "opened";
+  detail: string;
+  createdAt: string;
+};
 
 export const PIPELINE: { key: Exclude<Pipeline, "rejected">; label: string }[] = [
   { key: "applied", label: "Apply" },
@@ -72,4 +82,6 @@ export interface Repo {
   adminUpdateStartup(id: string, patch: { pipeline?: Pipeline; isPublic?: boolean }): Promise<void>;
   adminInvestors(): Promise<AdminInvestor[]>;
   adminSetKyc(id: string, kyc: Kyc): Promise<void>;
+  logMessage(m: Omit<MessageLog, "id" | "createdAt">): Promise<void>;
+  messages(): Promise<MessageLog[]>;
 }

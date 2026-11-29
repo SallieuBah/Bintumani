@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { repo } from "@/lib/db";
 import { usd } from "@/lib/brand";
 import { PIPELINE_LABEL } from "@/lib/types";
+import { MESSAGE_LABEL } from "@/lib/messages";
 import { Msg, one, StartupCard, type SP } from "../ui";
 import { PageHead } from "../components/PageHead";
 
@@ -19,7 +20,10 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   const r = repo();
   const me = await r.viewer();
   if (!me) redirect("/login?next=/dashboard");
-  const [mine, interestIds, all] = await Promise.all([r.myStartups(), r.myInterests(), r.publicStartups()]);
+  const [mine, interestIds, all, log] = await Promise.all([r.myStartups(), r.myInterests(), r.publicStartups(), r.messages()]);
+  const mineIds = new Set(mine.map((s) => s.id));
+  const nameOf = new Map(mine.map((s) => [s.id, s.name]));
+  const updates = log.filter((m) => mineIds.has(m.startupId) && (m.status === "sent" || m.status === "opened"));
   const interested = all.filter((s) => interestIds.includes(s.id));
 
   return (
@@ -61,6 +65,24 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           </div>
         ) : (
           <p>You have not applied yet. <Link href="/apply">Apply to the next cohort</Link></p>
+        )}
+        {mine.length > 0 && (
+          <>
+            <h3 style={{ marginTop: 28 }}>Updates we have sent you</h3>
+            {updates.length ? (
+              <ul className="updates">
+                {updates.slice(0, 10).map((m) => (
+                  <li key={m.id}>
+                    <b>{MESSAGE_LABEL[m.kind]}</b>
+                    <span className="note">{nameOf.get(m.startupId)} · {m.channel === "sms" ? "by SMS" : "on WhatsApp"}</span>
+                    <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</time>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="note">We will text or WhatsApp you at {me.phone || "your number"} when your application moves forward.</p>
+            )}
+          </>
         )}
         {!me.investor && me.role !== "admin" && (
           <p style={{ marginTop: 24 }}>Want to invest instead? <Link href="/investors">Join the investor network</Link></p>
