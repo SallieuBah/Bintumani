@@ -45,6 +45,18 @@ Open http://localhost:3000. With no database keys set, the app runs in **demo mo
    update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
 
+## Email alerts for new applications
+
+Each new founder application and each new investor sends the programme team a plain-text email.
+
+1. Create a free account at resend.com and make an API key.
+2. In Vercel, Settings → Environment Variables, add `RESEND_API_KEY` and `ADMIN_NOTIFY_EMAIL` (who receives the alerts), then redeploy.
+3. Until you verify your own domain in Resend, alerts can only go to the email address of your Resend account. After verifying a domain, set `NOTIFY_FROM`, for example `Bintumani <alerts@yourdomain.com>`.
+
+## Privacy Policy and Terms of Use
+
+`/privacy` and `/terms` describe what the platform actually collects and does. Have a lawyer in Sierra Leone review them before launch. Set `NEXT_PUBLIC_CONTACT_EMAIL` so the pages show how to reach you, and change `legalUpdated` in `lib/brand.ts` whenever you edit them.
+
 ## Put it online
 
 Deploy to Vercel (free to start): import the repository, add the same environment variables, and set `NEXT_PUBLIC_SITE_URL` to the live address. Point your domain at it.

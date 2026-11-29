@@ -58,10 +58,12 @@ export default async function Investors({ searchParams }: { searchParams: SP }) 
                 <div><label htmlFor="investorType">I invest as</label><select id="investorType" name="investorType" defaultValue={inv?.investorType}>{INVESTOR_TYPES.map((x) => <option key={x}>{x}</option>)}</select></div>
                 <div><label htmlFor="ticket">Typical amount</label><select id="ticket" name="ticket" defaultValue={inv?.ticket}>{TICKETS.map((x) => <option key={x}>{x}</option>)}</select></div>
               </div>
+              {!inv && <label className="agree" htmlFor="agree"><input type="checkbox" id="agree" name="agree" value="yes" required /><span>I agree to the <Link href="/terms" target="_blank">Terms of Use</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link>.</span></label>}
               <button className="btn blue big">{inv ? "Save changes" : "Join the investor network"}</button>
               {inv && <p className="note">Identity check: {inv.kyc}</p>}
             </form>
           )}
+          <p className="risk">Investing in early-stage companies is risky. You could lose all the money you invest. {BRAND.name} does not give investment advice.</p>
         </aside>
       </section>
     </>

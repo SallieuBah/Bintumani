@@ -62,6 +62,7 @@ export default async function Apply({ searchParams }: { searchParams: SP }) {
                   <div><label htmlFor="askUsd">Money needed (US$)</label><input id="askUsd" name="askUsd" type="number" min={500} step={500} required placeholder="5000" /></div>
                 </div>
               </fieldset>
+              <label className="agree" htmlFor="agree"><input type="checkbox" id="agree" name="agree" value="yes" required /><span>I agree to the <Link href="/terms" target="_blank">Terms of Use</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link>.</span></label>
               <button className="btn big" style={{ justifySelf: "start" }}>Submit my application <Icon name="arrow" size={20} /></button>
               <p className="note" style={{ margin: 0 }}>Only you and our programme team can see your application and phone number.</p>
             </form>

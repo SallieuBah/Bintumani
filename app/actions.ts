@@ -3,6 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyNewApplication, notifyNewInvestor } from "@/lib/notify";
 import { repo } from "@/lib/db";
 import { DEMO_COOKIE, DEMO_USERS } from "@/lib/db/demo";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -14,7 +16,9 @@ const oneOf = <T extends string>(v: string, list: readonly T[], fallback: T) => 
 
 export async function applyAction(f: FormData) {
   const r = repo();
-  if (!(await r.viewer())) redirect("/login?next=/apply");
+  const me = await r.viewer();
+  if (!me) redirect("/login?next=/apply");
+  if (f.get("agree") !== "yes") back("/apply", "Please tick the box to agree to the Terms of Use and Privacy Policy.");
   const input = {
     name: str(f, "name", 40),
     founderName: str(f, "founderName", 80),
@@ -36,25 +40,31 @@ export async function applyAction(f: FormData) {
   } catch (e) {
     back("/apply", (e as Error).message);
   }
+  after(() => notifyNewApplication({ ...input, email: me.email }).catch((e) => console.error("notify:", e)));
   revalidatePath("/", "layout");
   redirect("/dashboard?done=applied");
 }
 
 export async function investorAction(f: FormData) {
   const r = repo();
-  if (!(await r.viewer())) redirect("/login?next=/investors");
+  const me = await r.viewer();
+  if (!me) redirect("/login?next=/investors");
+  const isNew = !me.investor;
+  if (isNew && f.get("agree") !== "yes") back("/investors", "Please tick the box to agree to the Terms of Use and Privacy Policy.");
   const orgName = str(f, "orgName", 80);
   if (orgName.length < 2) back("/investors", "Please enter your name or organisation.");
+  const details = {
+    fullName: str(f, "fullName", 80),
+    orgName,
+    investorType: oneOf(str(f, "investorType", 40), INVESTOR_TYPES, INVESTOR_TYPES[0]),
+    ticket: oneOf(str(f, "ticket", 40), TICKETS, TICKETS[0]),
+  };
   try {
-    await r.registerInvestor({
-      fullName: str(f, "fullName", 80),
-      orgName,
-      investorType: oneOf(str(f, "investorType", 40), INVESTOR_TYPES, INVESTOR_TYPES[0]),
-      ticket: oneOf(str(f, "ticket", 40), TICKETS, TICKETS[0]),
-    });
+    await r.registerInvestor(details);
   } catch (e) {
     back("/investors", (e as Error).message);
   }
+  if (isNew) after(() => notifyNewInvestor({ ...details, email: me.email }).catch((e) => console.error("notify:", e)));
   revalidatePath("/", "layout");
   redirect("/dashboard?done=investor");
 }

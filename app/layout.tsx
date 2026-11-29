@@ -108,6 +108,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <p className="foot-h">Platform</p>
               <Link href="/#faq">Questions</Link>
               <Link href="/login">Sign in</Link>
+              <Link href="/privacy">Privacy Policy</Link>
+              <Link href="/terms">Terms of Use</Link>
             </div>
           </div>
           <div className="wrap foot-base">

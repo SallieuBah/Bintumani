@@ -294,3 +294,18 @@ td select{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
 .board-band{padding-bottom:0}
 .board-band+.band{padding-top:clamp(56px,7vw,88px)}
 .final .ridge{margin-bottom:-2px;position:relative}
+
+/* Legal pages */
+.prose{max-width:760px;padding-bottom:clamp(48px,7vw,96px)}
+.prose h2{font-size:clamp(24px,2.6vw,30px);margin:40px 0 12px}
+.prose p,.prose li{font-size:17px;line-height:1.7;color:var(--ink)}
+.prose ul{padding-left:22px;margin:0 0 1em}
+.prose li{margin-bottom:6px}
+.prose .updated{color:var(--mut);font-size:15px}
+.prose .callout{background:var(--bg2);border-left:4px solid var(--g);border-radius:12px;padding:16px 20px;margin:20px 0}
+.prose table{margin:12px 0 20px;font-size:15px}
+.legal-toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.legal-toc a{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--bg2);text-decoration:none;border:1px solid var(--line)}
+.agree{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px;line-height:1.5}
+.agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:var(--g)}
+.risk{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin:4px 0 0}

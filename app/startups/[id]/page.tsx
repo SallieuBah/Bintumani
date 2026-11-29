@@ -76,6 +76,7 @@ export default async function StartupPage({ params, searchParams }: { params: Pr
                 <button className={has ? "btn ghost" : "btn blue big"}>{has ? "Withdraw interest" : "Register interest"}</button>
               </form>
               {count !== null && <p className="note" style={{ marginTop: 12 }}>{count} investor(s) interested so far.</p>}
+              <p className="risk" style={{ marginTop: 16 }}>Information comes from the founder. Do your own research: early-stage investing is risky and you could lose all the money you invest.</p>
             </>
           ) : (
             <>
